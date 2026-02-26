@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workshop Repair Logs Timeline</title>
+  <script src="https://unpkg.com/vis-timeline@7.7.2/standalone/umd/vis-timeline-graph2d.min.js"></script>
+  <link href="https://unpkg.com/vis-timeline@7.7.2/styles/vis-timeline-graph2d.min.css" rel="stylesheet" type="text/css" />
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f4f7f6;
+      color: #333;
+    }
+    h2 {
+      margin-top: 0;
+      margin-bottom: 20px;
+      font-weight: 600;
+      color: #2c3e50;
+    }
+    #visualization {
+      width: 100%;
+      height: 80vh;
+      border: 1px solid #e0e0e0;
+      background-color: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      overflow: hidden;
+    }
+    .vis-item.Tegar {
+      background-color: #e15759;
+      border-color: #b44547;
+      color: white;
+    }
+    .vis-item.Jaka {
+      background-color: #4e79a7;
+      border-color: #3e6085;
+      color: white;
+    }
+    .vis-item.Medi {
+      background-color: #f28e2b;
+      border-color: #c27122;
+      color: white;
+    }
+    .vis-item.vis-background.non-working-hours {
+      background-color: rgba(0, 0, 0, 0.06);
+    }
+    .vis-item .vis-item-content {
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .vis-time-axis .vis-text {
+      color: #555;
+      font-weight: 500;
+    }
+    .vis-labelset .vis-label {
+      color: #333;
+      font-weight: 600;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Workshop Repair Logs - Daily Timeline</h2>
+  <div id="visualization"></div>
+
+  <script>
+    const csvData = `Jaka,SERVICE TOTAL,2026-01-29 15:41:00,2026-01-30 12:23:00
+Jaka,SERVICE TOTAL,2026-01-29 16:44:00,2026-02-03 09:58:00
+Jaka,SERVICE TOTAL,2026-02-01 09:50:00,2026-02-03 17:01:00
+Jaka,RAKIT,2026-02-01 09:51:00,2026-02-03 09:56:00
+Jaka,"Assemble Roadbike Disc Brake Hydraulic DI2, Etap Axs & Mekanik *Termasuk Bleeding",2026-02-04 14:43:00,2026-02-04 17:00:00
+Jaka,Service Hub & Freehub (1 hub),2026-02-05 13:08:00,2026-02-06 16:38:00
+Jaka,"Assemble Roadbike Disc Brake Hydraulic DI2, Etap Axs & Mekanik *Termasuk Bleeding",2026-02-07 13:41:00,2026-02-07 16:07:00
+Jaka,Cuci,2026-02-10 10:18:00,2026-02-11 15:59:00
+Jaka,SERVICE TOTAL,2026-02-11 13:36:00,2026-02-12 10:28:00
+Jaka,SERVICE TOTAL,2026-02-12 08:27:00,2026-02-13 15:42:00
+Jaka,Installation Wheelset,2026-02-13 16:30:00,2026-02-23 08:43:00
+Jaka,"Assemble Roadbike Disc Brake Hydraulic DI2, Etap Axs & Mekanik *Termasuk Bleeding",2026-02-19 14:59:00,2026-02-21 16:32:00
+Jaka,BIKE WASH,2026-02-21 16:33:00,2026-02-24 13:52:00
+Jaka,JASA LAIN-LAIN,2026-02-25 08:14:00,2026-02-25 15:29:00
+Medi,INSTALLATION BARTAPE,2026-01-29 16:49:00,2026-02-03 09:56:00
+Medi,SERVICE TOTAL,2026-01-29 16:55:00,2026-02-03 09:56:00
+Medi,BIKE CHECKING,2026-01-30 12:24:00,2026-02-03 09:56:00
+Medi,SERVICE TOTAL,2026-02-04 12:00:00,2026-02-04 15:11:00
+Medi,REPAIR/REPAINT,2026-02-04 12:00:00,2026-02-20 09:11:00
+Medi,SERVICE STANDAR,2026-02-06 14:11:00,2026-02-06 16:22:00
+Medi,SERVICE TOTAL,2026-02-07 08:50:00,2026-02-11 13:36:00
+Medi,Installation Handlebar Integrated *Belum Termasuk Bleeding,2026-02-07 11:49:00,2026-02-07 13:41:00
+Medi,Installation Wheelset,2026-02-07 16:07:00,2026-02-07 16:48:00
+Medi,PACKING INCLUDE BOX,2026-02-09 11:16:00,2026-02-09 13:18:00
+Medi,Build & Setup,2026-02-09 15:11:00,2026-02-09 16:25:00
+Medi,SERVICE TOTAL,2026-02-11 13:35:00,2026-02-11 16:00:00
+Medi,BIKE WASH,2026-02-12 14:26:00,2026-02-12 15:04:00
+Medi,JASA LAIN-LAIN,2026-02-12 15:04:00,2026-02-12 16:49:00
+Medi,SUPER SERVICE,2026-02-14 13:19:00,2026-02-14 16:33:00
+Medi,SERVICE TOTAL,2026-02-20 10:19:00,2026-02-20 15:18:00
+Medi,BIKE WASH,2026-02-21 09:24:00,2026-02-21 11:55:00
+Medi,JASA LAIN-LAIN,2026-02-21 10:32:00,2026-02-21 11:55:00
+Medi,"Assemble Roadbike Disc Brake Hydraulic DI2, Etap Axs & Mekanik *Termasuk Bleeding",2026-02-21 16:02:00,2026-02-22 09:03:00
+Medi,SERVICE TOTAL,2026-02-22 09:23:00,2026-02-23 10:31:00
+Tegar,SERVICE STANDAR,2026-01-29 15:41:00,2026-01-29 16:49:00
+Tegar,"Bongkar Sepeda, PACKING BIKE (TANPA DUS)",2026-02-03 15:38:00,2026-02-03 16:17:00
+Tegar,SUPER SERVICE,2026-02-05 12:40:00,2026-02-07 13:41:00
+Tegar,INSTALLATION CHAIN,2026-02-06 16:38:00,2026-02-07 08:34:00
+Tegar,JASA LAIN-LAIN,2026-02-09 09:47:00,2026-02-09 12:11:00
+Tegar,TRUING WHEELSET,2026-02-13 16:31:00,2026-02-23 08:43:00
+Tegar,SERVICE TOTAL,2026-02-23 13:17:00,2026-02-23 16:12:00
+Tegar,SUPER SERVICE,2026-02-24 10:03:00,2026-02-24 15:36:00`;
+
+    function parseCSV(str) {
+      const result = [];
+      let row = [];
+      let inQuotes = false;
+      let val = '';
+      for (let i = 0; i < str.length; i++) {
+        const char = str[i];
+        if (char === '"') {
+          inQuotes = !inQuotes;
+        } else if (char === ',' && !inQuotes) {
+          row.push(val);
+          val = '';
+        } else if (char === '\n' && !inQuotes) {
+          row.push(val);
+          result.push(row);
+          row = [];
+          val = '';
+        } else {
+          val += char;
+        }
+      }
+      if (val || row.length > 0) {
+        row.push(val);
+        result.push(row);
+      }
+      return result;
+    }
+
+    function formatDuration(ms) {
+      const minutes = Math.floor(ms / 60000);
+      const hours = Math.floor(minutes / 60);
+      const days = Math.floor(hours / 24);
+      
+      const remHours = hours % 24;
+      const remMinutes = minutes % 60;
+      
+      let res = [];
+      if (days > 0) res.push(days + 'd');
+      if (remHours > 0) res.push(remHours + 'h');
+      if (remMinutes > 0) res.push(remMinutes + 'm');
+      
+      return res.join(' ') || '0m';
+    }
+
+    window.onload = function() {
+      if (typeof vis === 'undefined') {
+        document.getElementById('visualization').innerHTML = '<p style="color:red; padding: 20px;">Error: vis-timeline library failed to load.</p>';
+        return;
+      }
+
+      const rows = parseCSV(csvData);
+      
+      const groups = new vis.DataSet([
+        { id: 'Tegar', content: 'Tegar' },
+        { id: 'Jaka', content: 'Jaka' },
+        { id: 'Medi', content: 'Medi' }
+      ]);
+
+      const items = new vis.DataSet();
+      let minDate = new Date('2100-01-01');
+      let maxDate = new Date('1900-01-01');
+      let idCounter = 1;
+
+      rows.forEach(row => {
+        if (row.length < 4) return;
+        const mechanic = row[0].trim();
+        const layanan = row[1].trim();
+        const mulaiStr = row[2].trim();
+        const siapStr = row[3].trim();
+
+        if (!mulaiStr || mulaiStr === '-' || !siapStr || siapStr === '-') return;
+
+        let mulaiDate, siapDate;
+        
+        if (mulaiStr.includes('/')) {
+          const parts = mulaiStr.split(/[\s/:-]/);
+          mulaiDate = new Date(parts[2], parts[1] - 1, parts[0], parts[3], parts[4], parts[5] || 0);
+        } else {
+          mulaiDate = new Date(mulaiStr.replace(' ', 'T'));
+        }
+
+        if (siapStr.includes('/')) {
+          const parts = siapStr.split(/[\s/:-]/);
+          siapDate = new Date(parts[2], parts[1] - 1, parts[0], parts[3], parts[4], parts[5] || 0);
+        } else {
+          siapDate = new Date(siapStr.replace(' ', 'T'));
+        }
+
+        if (isNaN(mulaiDate.getTime()) || isNaN(siapDate.getTime())) return;
+
+        const durationMs = siapDate - mulaiDate;
+        if (durationMs <= 60000) return;
+
+        if (mulaiDate < minDate) minDate = mulaiDate;
+        if (siapDate > maxDate) maxDate = siapDate;
+
+        const durationStr = formatDuration(durationMs);
+        
+        const tooltip = '<div style="padding: 5px;">' +
+            '<strong>Layanan:</strong> ' + layanan + '<br>' +
+            '<strong>Mulai:</strong> ' + mulaiDate.toLocaleString() + '<br>' +
+            '<strong>Siap:</strong> ' + siapDate.toLocaleString() + '<br>' +
+            '<strong>Duration:</strong> ' + durationStr +
+          '</div>';
+
+        items.add({
+          id: idCounter++,
+          group: mechanic,
+          content: layanan,
+          start: mulaiDate,
+          end: siapDate,
+          className: mechanic,
+          title: tooltip
+        });
+      });
+
+      if (items.length === 0) {
+        document.getElementById('visualization').innerHTML = '<p style="padding: 20px;">No valid data found to display.</p>';
+        return;
+      }
+
+      const startDay = new Date(minDate);
+      startDay.setHours(0, 0, 0, 0);
+      const endDay = new Date(maxDate);
+      endDay.setHours(23, 59, 59, 999);
+
+      let currentDay = new Date(startDay);
+      let bgId = 10000;
+      while (currentDay <= endDay) {
+        const bgStart = new Date(currentDay);
+        bgStart.setHours(17, 0, 0, 0);
+        
+        const bgEnd = new Date(currentDay);
+        bgEnd.setDate(bgEnd.getDate() + 1);
+        bgEnd.setHours(8, 0, 0, 0);
+
+        items.add({
+          id: bgId++,
+          start: bgStart,
+          end: bgEnd,
+          type: 'background',
+          className: 'non-working-hours'
+        });
+
+        currentDay.setDate(currentDay.getDate() + 1);
+      }
+
+      const container = document.getElementById('visualization');
+      
+      const windowStart = new Date(minDate);
+      windowStart.setHours(0, 0, 0, 0);
+      const windowEnd = new Date(windowStart);
+      windowEnd.setDate(windowEnd.getDate() + 3);
+
+      const options = {
+        groupOrder: 'content',
+        start: windowStart,
+        end: windowEnd,
+        zoomMin: 1000 * 60 * 60,
+        zoomMax: 1000 * 60 * 60 * 24 * 31 * 3,
+        tooltip: {
+          followMouse: true,
+          overflowMethod: 'cap'
+        },
+        margin: {
+          item: 10,
+          axis: 5
+        }
+      };
+
+      const timeline = new vis.Timeline(container, items, groups, options);
+    };
+  </script>
+</body>
+</html>
